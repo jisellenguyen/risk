@@ -231,6 +231,28 @@ class Board(object):
         Returns:
             [int]: a list of territory_ids representing the valid attack path; if no path exists, then it returns None instead
         '''
+        import heapdict
+        if source == target:
+            return None          # an attack path needs at least 2 territories
+        attacker = self.owner(source)
+        paths = {source: [source]}
+        pq = heapdict.heapdict()
+        pq[source] = 0             # it costs nothing to be where you start
+        visited = set()
+        while pq:
+            current, priority = pq.popitem()     # cheapest territory so far
+            if current == target:
+                return paths[current]
+            visited.add(current)
+            for t in self.neighbors(current):
+                tid = t.territory_id
+                if tid in visited or t.player_id == attacker:
+                    continue                     # skip it
+                new_priority = priority + t.armies
+                if tid not in pq or new_priority < pq[tid]:
+                    paths[tid] = paths[current] + [tid]
+                    pq[tid] = new_priority
+        return None                          # never reached the target
 
 
     def can_attack(self, source, target):
@@ -242,6 +264,7 @@ class Board(object):
         Returns:
             bool: True if a valid attack path exists between source and target; else False
         '''
+        return self.cheapest_attack_path(source, target) is not None
 
 
     # ======================= #
