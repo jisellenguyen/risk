@@ -111,8 +111,13 @@ class Board(object):
         Returns:
             bool: True if the input path is valid
         '''
+        for i in range(len(path) - 1):
+            neighbor_ids = [t.territory_id for t in self.neighbors(path[i])]
+            if path[i + 1] not in neighbor_ids:
+                return False
+        return len(path) == len(set(path))
 
-    
+
     def is_valid_attack_path(self, path):
         '''
         The rules of Risk state that when attacking, 
@@ -130,6 +135,13 @@ class Board(object):
         Returns:
             bool: True if the path is an attack path
         '''
+        if len(path) < 2 or not self.is_valid_path(path):
+            return False
+        attacker = self.owner(path[0])
+        for tid in path[1:]:
+            if self.owner(tid) == attacker:
+                return False
+        return True
 
 
     def cost_of_attack_path(self, path):
@@ -143,6 +155,7 @@ class Board(object):
         Returns:
             bool: the number of enemy armies in the path
         '''
+        return sum(self.armies(tid) for tid in path[1:])
 
 
     def shortest_path(self, source, target):
