@@ -174,6 +174,19 @@ class Board(object):
         Returns:
             [int]: a valid path between source and target that has minimum length; this path is guaranteed to exist
         '''
+        from collections import deque
+        paths = {source: [source]}      # territory -> path from source to it
+        queue = deque([source])
+        visited = {source}
+        while queue:
+            current = queue.popleft()   # take from the FRONT = queue (FIFO)
+            if current == target:
+                return paths[current]
+            for t in self.neighbors(current):
+                if t.territory_id not in visited:
+                    visited.add(t.territory_id)
+                    paths[t.territory_id] = paths[current] + [t.territory_id]
+                    queue.append(t.territory_id)   # add to the BACK
 
 
     def can_fortify(self, source, target):
@@ -189,6 +202,20 @@ class Board(object):
         Returns:
             bool: True if reinforcing the target from the source territory is a valid move
         '''
+        from collections import deque
+        if self.owner(source) != self.owner(target):
+            return False
+        queue = deque([source])
+        visited = {source}
+        while queue:
+            current = queue.popleft()
+            if current == target:
+                return True
+            for t in self.friendly_neighbors(current):
+                if t.territory_id not in visited:
+                    visited.add(t.territory_id)
+                    queue.append(t.territory_id)
+        return False
 
 
     def cheapest_attack_path(self, source, target):
